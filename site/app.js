@@ -570,13 +570,13 @@ function renderMethod() {
       <p><b>2. Fix for luck.</b> 20 wins in 30 games isn't proof of a 67% brawler. Each result is blended with a starting guess worth ${n(K)} games: with 100 games the guess has most of the say, with 1,000 the brawler's own results lead. The guess uses how the brawler does <b>on every other map</b>, plus a slight lean toward brawlers good players pick and ban here. All of it is refitted from the games on every update. This is <a href="https://arxiv.org/abs/0803.3697" rel="noopener">empirical Bayes</a>, the standard way to compare rates with very different sample sizes.</p>
       <p>Under 200 games gets a <span class="few">Few games</span> flag: the score can still be 3 points or more off.</p>
       <h2>Does it work?</h2>
-      <p>We test it on days it hasn't seen: rank brawlers using only earlier days, then check the next day's games. Nov 18-22, up to 24 Ranked maps a day, 224,551 games:</p>
+      <p>We test it on days it hasn't seen: rank brawlers using only the 14 days before, then check the next day's games. Nov 18 to Dec 6, 24 Ranked maps, 1.76 million games:</p>
       <table class="mth-t"><thead><tr><th scope="col">Ranking by</th><th scope="col">Misses true win rate by</th><th scope="col">Top 5 won</th></tr></thead><tbody>
-        <tr><th scope="row">Our points</th><td class="num"><b>2.7 points</b></td><td class="num">54.2%</td></tr>
-        <tr><th scope="row">Raw win rate</th><td class="num">5.1 points</td><td class="num">53.7%</td></tr>
-        <tr><th scope="row">Most picked</th><td class="num">–</td><td class="num">51.4%</td></tr>
+        <tr><th scope="row">Our points</th><td class="num"><b>2.0 points</b></td><td class="num">55.0%</td></tr>
+        <tr><th scope="row">Raw win rate</th><td class="num">2.5 points</td><td class="num">55.8%</td></tr>
+        <tr><th scope="row">Most picked</th><td class="num">–</td><td class="num">51.3%</td></tr>
       </tbody></table>
-      <p>Our points land about twice as close to what really happens. "Top 5 won" is the skill-adjusted win rate of each map's top 5 the next day. We tried other methods too, such as splitting each team's result across its three brawlers (like basketball's plus-minus): none got the points as right. The <a href="https://github.com/BlakeHan01/brawl-picks/blob/main/docs/METHOD.md#5-evidence-that-it-works-held-out-test-reviewed" rel="noopener">full test and its review</a> are public.</p>
+      <p>Our points are the most accurate of every method we tried. Raw win rate picks a slightly better top 5 on Ranked maps (it doesn't pull standout brawlers toward average) but misjudges the points themselves more, so we keep the accurate points. On event maps ours wins both. "Top 5 won" is the skill-adjusted win rate of each map's top 5 the next day. The <a href="https://github.com/BlakeHan01/brawl-picks/blob/main/docs/METHOD.md#5-evidence-that-it-works-held-out-test-reviewed" rel="noopener">full test and its review</a> are public.</p>
       <h2>What it can't see</h2>
       <p>Each player's own skill (someone great with one brawler picks it more), matchups and teammates are averaged over, not modelled. <a href="https://github.com/BlakeHan01/brawl-picks/blob/main/docs/METHOD.md" rel="noopener">Full method and formulas</a>.</p>
       <h2>Curated pick</h2>
