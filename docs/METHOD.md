@@ -90,52 +90,60 @@ under 200 games as a rough guide.
 ## 5. Evidence that it works (held-out test, reviewed)
 
 `scripts/score-lab.mjs` runs the **production code** (`brawlerRows`, `fitModel`, `scoreRows`)
-**forward in time**: for each day D, fit on the days before D only, then test on D. Legendary+
+**forward in time**: for each day D, fit on the 14 days before D only (the site's window), then
+test on D. Legendary+
 Ranked maps with 40+ training games and 100+ test games. Two measures:
 
 - **Miss**: typical distance, in points, between the estimate and the brawler's true win rate on
   the test day. Coin-flip noise is the same for every method and is removed (subtract `y(1-y) g/(g-1)`
   per brawler from the squared error; unbiased if the noise is pure coin flips. It is a bit
-  larger (dispersion 1.22, section 6), so absolute misses read slightly high; comparisons stay fair).
+  larger (dispersion 1.24, section 6), so absolute misses read slightly high; comparisons stay fair).
   Lower is better.
 - **Top 5**: skill-adjusted win rate (section 3) on the test day of each map's top 5. Higher is better.
 
 Days are weighted by test games; differences are paired against the site, +/- one standard error
-across days. With uneven days that is only about 2.8 effective test days, and training days
-overlap, so treat the standard errors as optimistic.
+across days. That is about 16.5 effective test days; training windows overlap, so treat the
+standard errors as somewhat optimistic.
 
-Real data, Nov 14-22 2026, test days Nov 18-22 (5 days, 13-24 maps a day, 224,551 test games):
+Real data, re-run Dec 6 2026: test days Nov 18 - Dec 6 (19 days, 13-24 Ranked maps a day,
+1,756,366 test games). The first run (Nov 22) had only 5 test days and trained on 3-8 days, so its
+misses were larger for every method; its conclusions on accuracy held, and the extra days settled
+the top-5 question.
 
 | Method | Miss (points) | vs site | Top 5 | vs site |
 |---|---|---|---|---|
-| **Site: two-level, presence prior** | **2.67** | | 54.1% | |
-| Two-level, no presence | 2.78 | +0.10 +/- 0.01 | 54.5% | +0.3 +/- 0.2 |
-| One level (the site until Nov 22) | 2.87 | +0.19 +/- 0.02 | 53.8% | -0.3 +/- 0.1 |
-| Two-level, a quarter of the fitted K | 3.23 | +0.56 +/- 0.29 | 54.5% | +0.4 +/- 0.3 |
-| One level, shrink toward 50% | 2.99 | +0.32 +/- 0.03 | 53.9% | -0.2 +/- 0.2 |
-| One level, before the intercept fix | 2.98 | +0.31 +/- 0.02 | 53.9% | -0.2 +/- 0.1 |
-| Fixed: 40 games toward 50% | 3.46 | +0.79 +/- 0.26 | 54.6% | +0.5 +/- 0.5 |
-| Raw win rate (10+ games) | 5.08 | +2.41 +/- 1.16 | 53.7% | -0.4 +/- 1.2 |
-| Teammate-adjusted (RAPM, ridge 50) | n/a | | 54.6% | +0.5 +/- 0.5 |
-| Most picked | n/a | | 51.4% | -2.7 +/- 0.6 |
+| **Site: two-level, presence prior** | **2.03** | | 55.0% | |
+| Two-level, no presence | 2.08 | +0.04 +/- 0.01 | 55.2% | +0.21 +/- 0.04 |
+| One level (the site until Nov 22) | 2.10 | +0.07 +/- 0.01 | 54.9% | -0.13 +/- 0.03 |
+| Two-level, a quarter of the fitted K | 2.15 | +0.12 +/- 0.06 | 55.3% | +0.27 +/- 0.05 |
+| One level, shrink toward 50% | 2.16 | +0.12 +/- 0.02 | 55.2% | +0.16 +/- 0.05 |
+| One level, before the intercept fix | 2.15 | +0.12 +/- 0.02 | 55.1% | +0.11 +/- 0.04 |
+| Fixed: 40 games toward 50% | 2.23 | +0.20 +/- 0.07 | 55.6% | +0.57 +/- 0.08 |
+| Raw win rate (10+ games) | 2.52 | +0.48 +/- 0.24 | 55.8% | +0.75 +/- 0.20 |
+| Teammate-adjusted (RAPM, ridge 50) | n/a | | 55.2% | +0.22 +/- 0.08 |
+| Most picked | n/a | | 51.3% | -3.70 +/- 0.13 |
 
 What this shows:
 
-- **Points**: the site's estimate misses a brawler's true win rate by about 2.7 points, against
-  5.1 for raw win rates (47% smaller). It has the lowest miss of the methods tested and beats each
-  one on at least 4 of 5 days (the one-level version on all 5).
-- **Top 5**: the two-level model also picks better top 5s than the one-level site it replaced
-  (+0.3 +/- 0.1, better on 5 of 5 days for the miss). Dropping presence, pulling less, or teammate adjustment score a little higher on
-  the top-5 test but within about 2 standard errors, and their points are less accurate; we keep the
-  method whose points are most accurate and re-test as days accumulate.
+- **Points**: the site's estimate misses a brawler's true win rate by 2.0 points, against 2.5 for
+  raw win rates (19% smaller). It has the lowest miss of every method tested, on at least 18 of 19
+  days against each, and on all 19 against the one-level model it replaced.
+- **Top 5: a real trade-off.** With 19 days the top-5 differences are now clear, and on Ranked maps
+  they point the other way: methods that pull *less* toward the starting guess pick slightly
+  better top 5s (raw win rate +0.75 +/- 0.20, 40 games +0.57 +/- 0.08, dropping presence
+  +0.21 +/- 0.04), while getting the points themselves less right. A likely reason: the model
+  assumes true strengths spread like a bell curve, but a few brawlers on a map are genuinely far
+  above the rest, and pulling them toward the middle costs the top of the list a little. No variant
+  wins on both measures, so the site keeps the method with the most accurate points. A heavier-tailed
+  model that could do both is future work.
 - **Teammate adjustment** (RAPM: each team's skill-adjusted result split across its three members
-  by ridge regression, as in basketball plus-minus; Sill 2010) gives no calibrated rate and no clear
-  gain, so it isn't used.
-- **Trophy-game maps** (50 of 76 maps; `TEST_MIN=40 node scripts/score-lab.mjs t`): special events
-  rotate, so only 1-21 of them have enough games on a given test day (30,563 test games): miss 1.61
-  for the site vs 1.83 one-level (better on 4 of 5 days, but +0.21 +/- 0.25 is within noise) and
-  4.62 raw. Rarely played event maps can't be tested yet. (No map
-  currently uses the mixed Ranked + trophy basis.)
+  by ridge regression, as in basketball plus-minus; Sill 2010): +0.22 +/- 0.08 on the top-5 test,
+  no calibrated rate, so it isn't used.
+- **Trophy-game maps** (50 of 76 maps; `TEST_MIN=40 node scripts/score-lab.mjs t`): 1-29 maps a
+  day have enough games (373,086 test games). Here the site wins on **both** measures: miss 2.22
+  vs 2.73 one-level and 4.98 raw (better than one-level on 15 of 19 days), and top 5 57.9% vs
+  56.3% one-level and 56.3% raw. Rarely played event maps still can't be tested. (No map currently
+  uses the mixed Ranked + trophy basis.)
 
 Reviews (Nov 22 2026). Both were done by AI reviewers working in this project, not by an outside
 statistician; this document, the code and `score-lab.mjs` are public so anyone can check them.
@@ -164,7 +172,7 @@ statistician; this document, the code and `score-lab.mjs` are public so anyone c
 - **Uncertainty**: the site shows the game count as the confidence signal. As a rough guide the
   standard error of a score is `50 / sqrt(g + K)` points (+/-1.4 at 1,000 games with K = 310,
   +/-2.5 at 100). That ignores uncertainty in K and the prior, and the same players repeat a
-  brawler: results on odd vs even days vary 1.22x as much as coin flips alone would (an upper
+  brawler: results on odd vs even days vary 1.24x as much as coin flips alone would (an upper
   bound, as real day-to-day change adds to it), so true uncertainty is somewhat larger.
 - **Time**: the 14-day window treats every day the same; balance changes reset a brawler's games
   to after the change, and with under 3 fresh days it is hidden (see README).

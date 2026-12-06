@@ -15,7 +15,7 @@ import { brawlerRows, fitModel, scoreRows } from './fetch-data.mjs';
 
 const GROUP = process.argv[2] || 'rL';
 const DIR = resolve(ROOT, process.env.DAILY_DIR || 'data/daily');
-const MIN_TRAIN_DAYS = 3, FIT_MIN = 40, TEST_MIN = Number(process.env.TEST_MIN || 100);
+const WINDOW = 14, MIN_TRAIN_DAYS = 3, FIT_MIN = 40, TEST_MIN = Number(process.env.TEST_MIN || 100);
 const files = (await readdir(DIR)).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
 const days = await Promise.all(files.map(async (f) => ({ date: f.slice(0, 10), d: JSON.parse(await readFile(join(DIR, f), 'utf8')) })));
 
@@ -143,7 +143,7 @@ function dispersion() {
 
 const splits = [];
 for (let i = MIN_TRAIN_DAYS; i < days.length; i++) {
-  const s = split(days.slice(0, i), days[i]);
+  const s = split(days.slice(Math.max(0, i - WINDOW), i), days[i]); // same 14-day window as the site
   if (!s.maps) continue;
   splits.push({ date: days[i].date, ...s });
   console.log(`test ${days[i].date}: ${s.maps} maps, ${s.testGames} games; fitted K ${s.site.K}, brawler spread ${(100 * s.site.brawlerSpread).toFixed(2)} pts (flat K ${s.flat.K}), slope ${(100 * s.site.slope).toFixed(2)}, intercept ${(100 * s.site.intercept).toFixed(2)}`);
